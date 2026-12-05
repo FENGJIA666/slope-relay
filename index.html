@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Pin two points on a line, pass them to a partner, and predict the next coordinate together."
+    />
+    <meta name="theme-color" content="#182d63" />
+    <title>Slope Relay · Make a relay</title>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#lesson">Skip to activity</a>
+    <nav class="topbar" aria-label="Main">
+      <div class="bar-inner">
+        <a class="brand" href="./" aria-label="Slope Relay home"
+          ><img src="./mark.svg" alt="" />Slope Relay</a
+        >
+        <button class="help-button" id="help-open" type="button">
+          <span class="question-icon" aria-hidden="true">?</span> How to play
+        </button>
+      </div>
+    </nav>
+    <main id="lesson" tabindex="-1" class="page">
+      <header class="intro">
+        <div class="role" id="role-label">Role A · Setter</div>
+        <h1 id="page-title">Make a relay<span>.</span></h1>
+        <p id="intro-copy">
+          Pick two points on a line. Pass your partner a third point to predict.
+        </p>
+      </header>
+      <div class="workbench">
+        <section class="graph-card" aria-labelledby="graph-heading">
+          <header class="graph-head">
+            <div class="graph-title">
+              <span class="graph-icon" aria-hidden="true">⌖</span>
+              <h2 id="graph-heading">Coordinate plane</h2>
+            </div>
+            <span class="unit-note">Grid step&nbsp; 1</span>
+          </header>
+          <div class="plot-area" id="plot-area">
+            <svg
+              id="plot"
+              viewBox="0 0 640 305"
+              aria-hidden="true"
+              focusable="false"
+            ></svg>
+          </div>
+          <div id="explorer" class="explorer">
+            <div
+              id="graph-control"
+              class="cursor-readout"
+              tabindex="0"
+              role="slider"
+              aria-label="Explore points"
+              aria-orientation="horizontal"
+              aria-valuemin="-2"
+              aria-valuemax="5"
+              aria-valuenow="1"
+              aria-valuetext="x 1, y 3"
+              aria-describedby="graph-keys"
+            >
+              <span class="cursor-symbol" aria-hidden="true">⌖</span
+              ><span
+                ><span class="smallcap">Cursor</span
+                ><strong id="cursor-coords">(1, 3)</strong></span
+              >
+            </div>
+            <div class="nav-points">
+              <button
+                class="graph-arrow"
+                id="prev-point"
+                aria-label="Previous point"
+                type="button"
+              >
+                ←</button
+              ><button
+                class="graph-arrow"
+                id="next-point"
+                aria-label="Next point"
+                type="button"
+              >
+                →</button
+              ><button class="pin-btn" id="pin-point" type="button">
+                Pin P
+              </button>
+            </div>
+            <p id="graph-keys">
+              Use <kbd>←</kbd> <kbd>→</kbd> to explore. Press
+              <kbd>Enter</kbd> to pin.
+            </p>
+          </div>
+          <div id="solve-legend" class="solve-legend" hidden>
+            <div>
+              <span class="symbol circle" aria-hidden="true"></span>Point P
+              <strong id="under-p" aria-hidden="true"></strong
+              ><span class="sr-only" id="spoken-p"></span>
+            </div>
+            <div>
+              <span class="symbol square" aria-hidden="true"></span>Point Q
+              <strong id="under-q" aria-hidden="true"></strong
+              ><span class="sr-only" id="spoken-q"></span>
+            </div>
+          </div>
+        </section>
+        <section class="relay-card" aria-labelledby="relay-heading">
+          <div class="card-header">
+            <span class="tile-icon" aria-hidden="true"><i></i><i></i></span>
+            <h2 id="relay-heading">Your handoff</h2>
+          </div>
+          <div id="setter">
+            <label for="line-select">Line</label>
+            <select id="line-select">
+              <option value="rising">Rising line</option>
+              <option value="falling">Falling line</option>
+              <option value="gentle">Gentle rise</option>
+              <option value="level">Level line</option>
+            </select>
+            <div class="point-list" aria-label="Pinned points">
+              <div>
+                <span class="point-letter p-letter">P</span
+                ><strong id="p-value">First point</strong
+                ><span id="p-status" class="point-status">To pin</span>
+              </div>
+              <div>
+                <span class="point-letter q-letter">Q</span
+                ><strong id="q-value">Second point</strong
+                ><span id="q-status" class="point-status">To pin</span>
+              </div>
+            </div>
+            <div class="target-row">
+              <label for="target-x">Predict at <i>x</i> =</label
+              ><select id="target-x" aria-label="Target x"></select>
+            </div>
+            <button id="copy-link" type="button" class="primary">
+              Copy relay link <span aria-hidden="true">↗</span>
+            </button>
+            <div class="card-links">
+              <button id="reset-points" class="text-btn" type="button" hidden>
+                Reset pins</button
+              ><a id="try-relay" href="#r=1.rising.1.3.4"
+                >Try a ready-made relay <span aria-hidden="true">→</span></a
+              >
+            </div>
+            <div id="share-output" class="share-output" hidden>
+              <label for="relay-url">Relay link</label
+              ><input id="relay-url" type="url" readonly /><a
+                id="open-relay"
+                href="#r=1.rising.1.3.4"
+                >Open this relay <span aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+          <div id="solver" hidden>
+            <p class="task-question" id="question"></p>
+            <form id="prediction" novalidate>
+              <div class="answer-pair">
+                <div>
+                  <label for="slope-answer">Slope</label
+                  ><input
+                    id="slope-answer"
+                    autocomplete="off"
+                    spellcheck="false"
+                    type="text"
+                    placeholder="Your value"
+                  />
+                </div>
+                <div>
+                  <label for="y-answer">Predicted y</label
+                  ><input
+                    id="y-answer"
+                    autocomplete="off"
+                    spellcheck="false"
+                    type="text"
+                    placeholder="Your value"
+                  />
+                </div>
+              </div>
+              <button id="check-answer" class="primary" type="submit">
+                Check prediction <span aria-hidden="true">↗</span>
+              </button>
+            </form>
+            <div id="feedback" tabindex="-1" hidden></div>
+            <div class="card-links">
+              <a href="./" id="switch-role"
+                >Set a new relay <span aria-hidden="true">→</span></a
+              >
+            </div>
+          </div>
+        </section>
+      </div>
+      <p
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></p>
+    </main>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <div class="modal-head">
+        <h2 id="guide-title">How to play</h2>
+        <button id="help-close" type="button" autofocus>Close</button>
+      </div>
+      <ol>
+        <li>
+          <strong>Pick your points.</strong> Choose a line. Focus the graph
+          cursor, move along the line with the arrow keys and press Enter to pin
+          P, then Q. The arrow and pin buttons work too.
+        </li>
+        <li>
+          <strong>Pass the question.</strong> Choose a third x value and copy
+          the relay link. Your partner can open it in another browser or on
+          another device.
+        </li>
+        <li>
+          <strong>Make a prediction.</strong> Find the slope and the missing y
+          value. Enter both, then check where your point lands. You can use
+          whole numbers, decimals or fractions such as 1/2.
+        </li>
+      </ol>
+      <p>
+        To play both roles on one device, open the relay link in a fresh Chrome
+        window or choose “Try a ready-made relay.”
+      </p>
+    </dialog>
+    <noscript
+      ><p>
+        This activity uses JavaScript to draw your line and check predictions.
+        Enable it and reload to play.
+      </p></noscript
+    >
+  </body>
+</html>
